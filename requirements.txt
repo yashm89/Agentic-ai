@@ -1,0 +1,23 @@
+# ============================================
+# TAVILY SEARCH ASSISTANT - DEPENDENCIES
+# ============================================
+
+# LangChain Core - Framework for building LLM apps
+# Ye base package hai jo chains, prompts wagera handle karta hai
+langchain>=0.1.0
+
+# LangChain Community - Extra tools like Tavily
+# Isme Tavily search tool hai
+langchain-community>=0.0.10
+
+# Google Gemini Integration - NEW! 🆕
+# Ye package Google ke Gemini AI ko LangChain se connect karta hai
+langchain-google-genai>=1.0.0
+
+# Tavily Python Client - Web search API
+# Ye directly Tavily API se baat karta hai
+tavily-python>=0.3.0
+
+# Streamlit - Web UI framework
+# Isse hum apna web interface banate hain
+streamlit>=1.28.0
