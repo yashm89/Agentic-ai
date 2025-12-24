@@ -60,8 +60,15 @@ SECURITY BEST PRACTICE:
 - .env file mein store karo (gitignore mein add karo)
 """
 
-TAVILY_API_KEY = os.getenv("TAVILY_API_KEY", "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")
-GROQ_API_KEY = os.getenv("GROQ_API_KEY", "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")
+# Load API keys from environment variables (NO HARDCODED VALUES!)
+TAVILY_API_KEY = os.getenv("TAVILY_API_KEY")
+GROQ_API_KEY = os.getenv("GROQ_API_KEY")
+
+# Validate that keys are present
+if not TAVILY_API_KEY:
+    raise ValueError("TAVILY_API_KEY not found in environment variables. Please set it in .env file")
+if not GROQ_API_KEY:
+    raise ValueError("GROQ_API_KEY not found in environment variables. Please set it in .env file")
 
 # Set Tavily key in environment for LangChain tools
 os.environ["TAVILY_API_KEY"] = TAVILY_API_KEY
