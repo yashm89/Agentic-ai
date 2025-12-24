@@ -21,3 +21,10 @@ tavily-python>=0.3.0
 # Streamlit - Web UI framework
 # Isse hum apna web interface banate hain
 streamlit>=1.28.0
+
+# Environment variables - For secure API key storage
+python-dotenv>=1.0.0
+
+# Location services (FREE!)
+geopy>=2.4.0
+folium>=0.14.0

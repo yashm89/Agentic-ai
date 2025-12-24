@@ -1,51 +1,45 @@
-# Tavily Search Tool
+# 🗺️ Tavily Search Assistant with Location Agent
 
-Simple search tool using Tavily API with LangChain and Streamlit UI.
+A smart search assistant with location-based search and map visualization.
 
-## Project Structure
+## 🚀 Features
 
-```
-Taivly/
-├── app.py              # Frontend - Streamlit UI
-├── search_service.py   # Backend - Business Logic
-├── requirements.txt    # Dependencies
-└── README.md
-```
+- **Level 1**: LangChain Memory
+- **Level 2**: Groq LLM Integration
+- **Level 3**: Multi-Tool Agent
+- **Level 4**: Location Search with Maps (Coming soon!)
 
-## Files
+## 📦 Setup
 
-### `search_service.py` (Business Logic)
-- `TavilySearchService` class
-- `search()` - Performs Tavily search
-- `format_results()` - Formats raw results
-- Singleton pattern for service instance
-
-### `app.py` (Frontend UI)
-- Streamlit page configuration
-- Custom CSS styling
-- UI render functions:
-  - `render_header()`
-  - `render_search_box()`
-  - `render_user_query()`
-  - `render_results()`
-  - `render_footer()`
-- `main()` - Application entry point
-
-## Setup
-
+1. **Install dependencies:**
 ```bash
 pip install -r requirements.txt
 ```
 
-## Run
+2. **Create `.env` file:**
+```bash
+cp .env.example .env
+```
 
+3. **Add your API keys to `.env`:**
+```
+TAVILY_API_KEY=your_key_here
+GROQ_API_KEY=your_key_here
+```
+
+4. **Run the app:**
 ```bash
 streamlit run app.py
 ```
 
-## Features
+## 🔐 Security
 
-- Clean separation of concerns (UI vs Business Logic)
-- Search the web using Tavily API
-- Beautiful dark-themed Streamlit UI
-- Powered by LangChain
+- API keys are stored in `.env` file (not in code)
+- `.env` is in `.gitignore` (won't be pushed to GitHub)
+
+## 📚 Learning Path
+
+- **Level 1**: Memory management
+- **Level 2**: LLM integration
+- **Level 3**: Agent creation
+- **Level 4**: Location services

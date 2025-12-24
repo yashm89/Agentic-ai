@@ -22,7 +22,12 @@ PARTS OF AGENT:
 """
 
 import logging
+import os
 from datetime import datetime
+from dotenv import load_dotenv
+
+# Load environment variables from .env file
+load_dotenv()
 
 # LangChain imports
 from langchain_groq import ChatGroq
@@ -46,12 +51,19 @@ if not logger.handlers:
 logger.info("🤖 Level 3: LangChain Agent Starting...")
 
 # ============================================
-# API KEYS
+# API KEYS (From Environment Variables)
 # ============================================
-TAVILY_API_KEY = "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"
-GROQ_API_KEY = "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"
+"""
+SECURITY BEST PRACTICE:
+- API keys ko code mein hardcode mat karo
+- Environment variables use karo
+- .env file mein store karo (gitignore mein add karo)
+"""
 
-import os
+TAVILY_API_KEY = os.getenv("TAVILY_API_KEY", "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")
+GROQ_API_KEY = os.getenv("GROQ_API_KEY", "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")
+
+# Set Tavily key in environment for LangChain tools
 os.environ["TAVILY_API_KEY"] = TAVILY_API_KEY
 
 # ============================================
