@@ -28,3 +28,6 @@ python-dotenv>=1.0.0
 # Location services (FREE!)
 geopy>=2.4.0
 folium>=0.14.0
+
+# LangGraph - Advanced Agent Framework (Level 4)
+langgraph>=0.6.0

@@ -1,9 +1,22 @@
 """
-Tavily Search Chatbot - Level 1 Implementation
+Tavily Search Chatbot - Level 4 (LangGraph Agent)
 """
 
 import streamlit as st
-from search_service import get_answer, clear_memory
+
+# Choose agent level
+AGENT_LEVEL = st.sidebar.selectbox(
+    "🤖 Agent Level",
+    ["Level 3: LangChain Agent", "Level 4: LangGraph Agent"],
+    index=1  # Default to Level 4
+)
+
+if AGENT_LEVEL == "Level 4: LangGraph Agent":
+    from graph_agent import get_answer, clear_memory
+    st.sidebar.success("✅ Using LangGraph (Advanced)")
+else:
+    from search_service import get_answer, clear_memory
+    st.sidebar.info("ℹ️ Using LangChain Agent (Simple)")
 
 # Page Config
 st.set_page_config(
@@ -131,7 +144,7 @@ if 'messages' not in st.session_state:
 st.markdown("""
 <div class="header">
     <h1>🤖 Search Assistant</h1>
-    <p>Ask anything • Press Enter to send</p>
+    <p>Ask anything • Press Enter to send • Level 4: LangGraph</p>
 </div>
 """, unsafe_allow_html=True)
 
