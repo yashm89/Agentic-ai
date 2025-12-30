@@ -179,15 +179,33 @@ def router_node(state: GraphState) -> GraphState:
     search_keywords = [
         "latest", "current", "today", "now", "recent",
         "price", "weather", "news", "who is", "what is the",
-        "where is", "when did", "pm of", "ceo of"
+        "where is", "when did", "pm of", "ceo of",
+        "runs", "score", "trophy", "match", "2024", "2025",
+        "statistics", "stats", "record", "performance"
     ]
     
-    query = last_message.content.lower() if hasattr(last_message, 'content') else ""
+    query_lower = last_message.content.lower() if hasattr(last_message, 'content') else ""
+    query_original = last_message.content if hasattr(last_message, 'content') else ""
     
     # Check if search needed
-    needs_search = any(keyword in query for keyword in search_keywords)
+    # 1. Keywords check
+    has_keywords = any(keyword in query_lower for keyword in search_keywords)
     
-    logger.info(f"   Query: {query[:50]}...")
+    # 2. Has numbers (years, scores, etc.) → Search needed
+    has_numbers = any(char.isdigit() for char in query_original)
+    
+    # 3. Has proper nouns (names) → Search needed
+    words = query_original.split()
+    has_names = any(len(word) > 2 and word[0].isupper() for word in words)
+    
+    # 4. Long queries usually need search
+    is_long_query = len(words) > 3
+    
+    # Decision: Agar koi bhi condition true → Search
+    needs_search = has_keywords or has_numbers or has_names or is_long_query
+    
+    logger.info(f"   Query: {query_original[:50]}...")
+    logger.info(f"   Has keywords: {has_keywords}, Has numbers: {has_numbers}, Has names: {has_names}, Long: {is_long_query}")
     logger.info(f"   Decision: {'SEARCH' if needs_search else 'DIRECT ANSWER'}")
     
     return {
@@ -252,24 +270,46 @@ def answer_node(state: GraphState) -> GraphState:
     """
     ANSWER NODE - Final Answer Formatting
     
-    Ye node final answer format karta hai
+    Ye node:
+    1. Tool results ko process karta hai
+    2. LLM ko call karta hai to generate final answer
+    3. Comprehensive answer banata hai
     """
-    logger.info("✨ Answer Node: Formatting final answer...")
+    logger.info("✨ Answer Node: Generating final answer...")
     
     messages = state["messages"]
     
-    # Last AI message extract karo
-    ai_messages = [m for m in messages if isinstance(m, AIMessage)]
-    if ai_messages:
-        final_answer = ai_messages[-1].content
+    # Check if we have tool results
+    has_tool_results = any(isinstance(m, ToolMessage) for m in messages)
+    
+    if has_tool_results:
+        # Tool results hain, LLM ko call karo to process them
+        logger.info("   Processing tool results with LLM...")
+        
+        # LLM ko call karo (no tools, just answer generation)
+        response = llm.invoke(messages)
+        final_answer = response.content
+        
+        # Update messages with final answer
+        return {
+            "messages": [response],
+            "final_answer": final_answer
+        }
     else:
-        final_answer = "I couldn't generate an answer."
-    
-    logger.info(f"   Final answer: {final_answer[:100]}...")
-    
-    return {
-        "final_answer": final_answer
-    }
+        # No tool results, direct answer
+        logger.info("   Using direct answer...")
+        ai_messages = [m for m in messages if isinstance(m, AIMessage)]
+        if ai_messages:
+            final_answer = ai_messages[-1].content
+        else:
+            final_answer = "I couldn't generate an answer."
+        
+        logger.info(f"   Final answer length: {len(final_answer)} chars")
+        logger.info(f"   Final answer preview: {final_answer[:150]}...")
+        
+        return {
+            "final_answer": final_answer
+        }
 
 # ============================================
 # GRAPH CONSTRUCTION
@@ -365,9 +405,20 @@ def get_answer(query: str, thread_id: str = "default") -> dict:
         result = app.invoke(initial_state, config)
         
         # Final answer extract karo
-        answer = result.get("final_answer", "I couldn't generate an answer.")
+        answer = result.get("final_answer", "")
         
-        logger.info(f"✅ Final Answer: {answer[:100]}...")
+        # Fallback: Agar final_answer empty hai, toh messages se extract karo
+        if not answer or len(answer.strip()) == 0:
+            logger.warning("⚠️ final_answer empty, extracting from messages...")
+            messages = result.get("messages", [])
+            ai_messages = [m for m in messages if isinstance(m, AIMessage)]
+            if ai_messages:
+                answer = ai_messages[-1].content
+            else:
+                answer = "I couldn't generate an answer."
+        
+        logger.info(f"✅ Final Answer length: {len(answer)} chars")
+        logger.info(f"✅ Final Answer preview: {answer[:150]}...")
         logger.info("-" * 60)
         
         return {
